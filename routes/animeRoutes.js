@@ -1,8 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const Anime = require('../models/Anime'); // Asegúrate de que la ruta a tu modelo sea correcta
+const Anime = require('../models/Anime');
+const mongoose = require('mongoose');
 
-// 1. OBTENER TODOS LOS ANIMES (READ)
 router.get('/', async (req, res) => {
     try {
         const animes = await Anime.find();
@@ -12,8 +12,11 @@ router.get('/', async (req, res) => {
     }
 });
 
-// 2. OBTENER UN ANIME POR SU ID (READ SPECIFIC)
 router.get('/:id', async (req, res) => {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+        return res.status(400).json({ mensaje: "ID de anime no válido" });
+    }
+
     try {
         const anime = await Anime.findById(req.params.id);
         if (!anime) return res.status(404).json({ mensaje: "Anime no encontrado" });
@@ -23,7 +26,6 @@ router.get('/:id', async (req, res) => {
     }
 });
 
-// 3. CREAR UN NUEVO ANIME (CREATE)
 router.post('/', async (req, res) => {
     const nuevoAnime = new Anime(req.body);
     try {
@@ -34,13 +36,12 @@ router.post('/', async (req, res) => {
     }
 });
 
-// 4. ACTUALIZAR UN ANIME (UPDATE) - ¡Nuevo para el Ordinario!
 router.put('/:id', async (req, res) => {
     try {
         const animeActualizado = await Anime.findByIdAndUpdate(
             req.params.id, 
             req.body, 
-            { new: true } // Esto devuelve el objeto ya actualizado
+            { new: true }
         );
         if (!animeActualizado) return res.status(404).json({ mensaje: "No se pudo actualizar, no se encontró el ID" });
         res.status(200).json(animeActualizado);
@@ -49,7 +50,6 @@ router.put('/:id', async (req, res) => {
     }
 });
 
-// 5. ELIMINAR UN ANIME (DELETE) - ¡Nuevo para el Ordinario!
 router.delete('/:id', async (req, res) => {
     try {
         const animeEliminado = await Anime.findByIdAndDelete(req.params.id);
